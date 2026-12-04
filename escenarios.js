@@ -9,10 +9,7 @@
     { id: 'tiempo',    nombre: 'Templo del Tiempo',   oscuro: 0.6, glow: '#bfe8ff', zona: '#151a22', linea: '#f3dc8e', tinte: '#1a2030', fondo: '#2a3242' },
     { id: 'kokiri',    nombre: 'Bosque Kokiri',       glow: '#9cff6a', zona: '#0f2210', linea: '#d9c58a', tinte: '#12280f', fondo: '#1e3a18' },
     { id: 'goron',     nombre: 'Ciudad Goron',        glow: '#ffb347', zona: '#2a1508', linea: '#e8b867', tinte: '#2e180a', fondo: '#4a2810' },
-    { id: 'fuego',     nombre: 'Templo del Fuego',    glow: '#ff5a2a', zona: '#2a0a06', linea: '#f0a04a', tinte: '#300c06', fondo: '#4a120a' },
-    { id: 'zora',      nombre: 'Dominio Zora',        glow: '#5ff0ff', zona: '#06202a', linea: '#bfe3f0', tinte: '#062430', fondo: '#0c3a4a' },
-    { id: 'gerudo',    nombre: 'Desierto Gerudo',     glow: '#ffd36a', zona: '#2a1a08', linea: '#f0c878', tinte: '#2e1e0a', fondo: '#4a3214' },
-    { id: 'crepusculo', nombre: 'Reino del Crepúsculo', glow: '#c08cff', zona: '#160c24', linea: '#9fe3d0', tinte: '#1a0e2a', fondo: '#2c1846' },
+    { id: 'midna',     nombre: 'Templo de Midna',     oscuro: 0.4, glow: '#4ff3ff', zona: '#06161e', linea: '#8fe9f2', tinte: '#06121a', fondo: '#0b2330' },
   ];
   const KEY = 'hc.escenario';
   const hex = (h, a) => h + Math.round(a * 255).toString(16).padStart(2, '0');
