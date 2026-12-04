@@ -9,6 +9,7 @@
     { id: 'tiempo',    nombre: 'Templo del Tiempo',   oscuro: 0.6, glow: '#bfe8ff', zona: '#151a22', linea: '#f3dc8e', tinte: '#1a2030', fondo: '#2a3242' },
     { id: 'kokiri',    nombre: 'Bosque Kokiri',       glow: '#9cff6a', zona: '#0f2210', linea: '#d9c58a', tinte: '#12280f', fondo: '#1e3a18' },
     { id: 'goron',     nombre: 'Ciudad Goron',        glow: '#ffb347', zona: '#2a1508', linea: '#e8b867', tinte: '#2e180a', fondo: '#4a2810' },
+    { id: 'agua',      nombre: 'Templo del Agua',     oscuro: 0.45, glow: '#4fe6d8', zona: '#06201f', linea: '#d8c48a', tinte: '#071c1e', fondo: '#0c3236' },
     { id: 'ganon',     nombre: 'Castillo de Ganondorf', oscuro: 0.45, glow: '#ff3b3b', zona: '#120a16', linea: '#c9a24a', tinte: '#0e0812', fondo: '#1e1228' },
     { id: 'midna',     nombre: 'Templo de Midna',     oscuro: 0.4, glow: '#4ff3ff', zona: '#06161e', linea: '#8fe9f2', tinte: '#06121a', fondo: '#0b2330' },
   ];
