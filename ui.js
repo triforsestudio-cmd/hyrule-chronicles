@@ -411,10 +411,11 @@
     const hostIds = deckIds(mine.deck), guestIds = deckIds(g.deck);
     for (const c of g.cards || []) if (!cards.has(c.id) || (guestIds.has(c.id) && !hostIds.has(c.id))) cards.set(c.id, c);
     const fs = $('#firstSel').value;
-    const setup = {
+    // se limpia igual que lo recibe el invitado, para que las dos copias de la partida sean idénticas
+    const setup = cleanPeer({
       seed: (Math.random() * 1e9) | 0, first: fs === 'r' ? null : +fs,
       deckA: mine.deck, deckB: g.deck, rules: clone(app.rules), cards: [...cards.values()], nicks: [mine.nick, g.nick],
-    };
+    });
     HC.Net.send({ t: 'start', v: PROTO, setup });
     startOnline(setup, 0);
   }
@@ -447,8 +448,28 @@
     render();
   }
 
+  // Todo lo que llega del otro jugador (cartas, mazos, estado) se limpia antes de usarlo: la pantalla arma HTML
+  // con esos textos, así que se quitan los caracteres que permitirían colar etiquetas o atributos.
+  function cleanPeer(x, depth = 0) {
+    if (depth > 40) return null;
+    if (typeof x === 'string') return x.slice(0, 2000).replace(/[<>"`\\]/g, '').replace(/'/g, '’');
+    if (typeof x === 'number') return Number.isFinite(x) ? x : 0;
+    if (typeof x === 'boolean' || x == null) return x;
+    if (Array.isArray(x)) return x.slice(0, 5000).map(v => cleanPeer(v, depth + 1));
+    if (typeof x === 'object') {
+      const o = {};
+      for (const k of Object.keys(x)) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+        o[cleanPeer(k, depth + 1)] = cleanPeer(x[k], depth + 1);
+      }
+      return o;
+    }
+    return null;
+  }
+
   function onMsg(m) {
     if (!m || typeof m !== 'object') return;
+    m = cleanPeer(m);
     if (m.v && m.v !== PROTO) return netStatus('Tu amigo tiene otra versión del simulador. Usen la misma.', 'bad');
     switch (m.t) {
       case 'act': return onRemoteAct(m);
@@ -463,8 +484,9 @@
         if (HC.Net.role !== 'host') return;
         G.guest = Object.assign(G.guest || {}, m);
         return hostStart();
-      case 'start': return startOnline(m.setup, 1);
-      case 'sync': return startOnline(m.setup, HC.Net.role === 'host' ? 0 : 1, m.s, m.n);
+      // solo el anfitrión reparte o manda el estado completo; si un invitado lo intenta, se ignora
+      case 'start': if (HC.Net.role === 'guest') startOnline(m.setup, 1); return;
+      case 'sync': if (HC.Net.role === 'guest') startOnline(m.setup, 1, m.s, m.n); return;
       case 'sync?': if (HC.Net.role === 'host') sendSync(); return;
       case 'bye': netStatus(`${esc(G.oppName || 'Tu amigo')} salió de la sala.`, 'bad'); return;
     }
