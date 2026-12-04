@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyrule Chronicles · Simulador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="escenarios.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 40" class="gem"><path d="M12 1 23 10v20L12 39 1 30V10Z" fill="#3f9f5a" stroke="#d9c58a" stroke-width="1.5"/><path d="M12 1v38M1 10l11 7 11-7M1 30l11-7 11 7" stroke="#ffffff55" fill="none"/></svg>
+    <div><h1>Hyrule Chronicles</h1><small id="ver"></small></div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="play" class="on">Jugar</button>
+    <button data-tab="sim">Simulación</button>
+    <button data-tab="cards">Cartas y mazos</button>
+    <button data-tab="rules">Reglas</button>
+  </nav>
+</header>
+
+<main>
+  <!-- JUGAR -->
+  <section id="tab-play" class="tab on">
+    <div class="setup" id="setup">
+      <label>Jugador 1 (abajo)<select id="deckA"></select></label>
+      <label>Jugador 2 (arriba)<select id="deckB"></select></label>
+      <label>Modo<select id="mode">
+        <option value="ai">Tú vs IA</option>
+        <option value="hot">2 jugadores (mismo equipo)</option>
+        <option value="watch">IA vs IA (observar)</option>
+        <option value="online">Online con amigos</option>
+      </select></label>
+      <label>Empieza<select id="firstSel"><option value="r">Al azar</option><option value="0">Jugador 1</option><option value="1">Jugador 2</option></select></label>
+      <label>Semilla<input id="seed" type="number" placeholder="al azar"></label>
+      <button class="primary" id="btnStart">Nueva partida</button>
+      <span class="sep"></span>
+      <label class="chk"><input type="checkbox" id="reveal"> Ver mano rival</label>
+      <label>Velocidad IA<input type="range" id="speed" min="0" max="1500" step="50" value="550"></label>
+      <button id="btnPause" title="Pausar / reanudar la IA">⏸</button>
+      <button id="btnStep" title="Un paso de IA">⏭</button>
+      <button id="btnUndo" title="Deshacer tu última jugada">↶ Deshacer</button>
+      <span class="sep"></span>
+      <label>Escenario<select id="escenario"></select></label>
+      <span class="snd"><button id="sndMusic" title="Música">♫</button><button id="sndSfx" title="Efectos">🔊</button><input type="range" id="sndVol" min="0" max="1" step="0.05" title="Volumen"></span>
+    </div>
+    <div class="online" id="onlineBar" hidden>
+      <label>Tu nombre<input id="nick" maxlength="16" placeholder="Jugador"></label>
+      <button class="primary" id="btnHost">Crear sala</button>
+      <span class="muted" id="orJoin">o</span>
+      <label>Código<input id="joinCode" maxlength="5" placeholder="ABCDE" autocomplete="off"></label>
+      <button id="btnJoin">Unirse</button>
+      <button id="btnLeave" hidden>Salir de la sala</button>
+      <span id="netStatus" class="netstatus"></span>
+    </div>
+    <div class="playwrap">
+      <div id="board" class="board"><div class="empty-board">Elige los mazos y pulsa <b>Nueva partida</b>.</div></div>
+      <aside class="logbox"><h3>Registro</h3><div id="log"></div></aside>
+    </div>
+  </section>
+
+  <!-- SIMULACIÓN -->
+  <section id="tab-sim" class="tab">
+    <div class="panel">
+      <h2>Simulación masiva IA vs IA</h2>
+      <p class="muted">Juega cientos de partidas con las <b>reglas actuales</b> y tus <b>cartas y mazos actuales</b>. Quién empieza se alterna partida a partida para medir la ventaja de ir primero.</p>
+      <div class="setup inline">
+        <label>Modo<select id="simMode"><option value="all">Todos contra todos</option><option value="pair">Un enfrentamiento</option></select></label>
+        <label>Mazo A<select id="simA"></select></label>
+        <label>Mazo B<select id="simB"></select></label>
+        <label>Partidas por enfrentamiento<input id="simN" type="number" value="40" min="2" max="2000"></label>
+        <button class="primary" id="btnSim">Simular</button>
+        <button id="btnSimStop">Detener</button>
+      </div>
+      <div class="progress"><div id="simBar"></div></div>
+      <div id="simInfo" class="muted"></div>
+    </div>
+    <div id="simOut"></div>
+  </section>
+
+  <!-- CARTAS Y MAZOS -->
+  <section id="tab-cards" class="tab">
+    <div class="panel">
+      <div class="row-between">
+        <h2>Cartas</h2>
+        <div class="btns">
+          <button class="primary" id="btnNewCard">+ Nueva carta</button>
+          <button id="btnExport">Exportar JSON</button>
+          <label class="filebtn">Importar JSON<input type="file" id="fileImport" accept=".json,application/json"></label>
+          <button id="btnResetCards" class="danger">Restaurar set de prueba</button>
+        </div>
+      </div>
+      <div class="filters">
+        <input id="cardSearch" placeholder="Buscar por nombre o texto…">
+        <select id="cardType"><option value="">Todos los tipos</option></select>
+        <div id="colorChips" class="chips"></div>
+      </div>
+      <div id="cardGrid" class="grid"></div>
+    </div>
+    <div class="panel">
+      <div class="row-between">
+        <h2>Mazos</h2>
+        <div class="btns">
+          <select id="deckSel"></select>
+          <button id="btnNewDeck">+ Nuevo</button>
+          <button id="btnDupDeck">Duplicar</button>
+          <button id="btnDelDeck" class="danger">Eliminar</button>
+        </div>
+      </div>
+      <div id="deckEditor"></div>
+    </div>
+  </section>
+
+  <!-- REGLAS -->
+  <section id="tab-rules" class="tab">
+    <div class="cols2">
+      <div class="panel">
+        <div class="row-between"><h2>Reglas activas <small id="presetName" class="muted"></small></h2>
+          <div class="btns"><button id="btnPresetV21" class="primary">Aplicar v2.1</button><button id="btnResetRules">Manual v2.0</button></div></div>
+        <p class="muted">Cada cambio se aplica a las partidas y simulaciones nuevas. Las reglas que difieren del Manual v2.0 se marcan en dorado.</p>
+        <div id="rulesForm"></div>
+      </div>
+      <div>
+        <div class="panel" id="notes"></div>
+        <div class="panel">
+          <h2>Bitácora de diseño</h2>
+          <p class="muted">Apunta aquí tus ideas y cambios. Se guarda en este navegador.</p>
+          <textarea id="journal" rows="10" placeholder="v2.1 — probé Defensa base 3: partidas de ~20 turnos…"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="preview" class="preview"></div>
+<div id="menu" class="menu"></div>
+<div id="modal" class="modal"><div class="modal-box" id="modalBox"></div></div>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="net.js"></script>
+<script src="data.js"></script>
+<script src="arte/arte.js"></script>
+<script src="engine.js"></script>
+<script src="ai.js"></script>
+<script src="simcore.js"></script>
+<script src="notes.js"></script>
+<script src="audio.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
